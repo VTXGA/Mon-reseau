@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon réseau</title>
+<meta name="claude:search" content="Carnet de contacts personnel inspiré d'Obsidian pour cataloguer son réseau : une fiche par personne avec profession, activités, compétences, niveau de confiance et relation. Vues en cartes, tableau triable, graphe de réseau et liste des fiches à compléter. Import de contacts en vCard ou CSV, export JSON ou CSV. Aussi appelé CRM personnel ou annuaire de réseau.">
+<meta name="theme-color" content="#f4f3f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141318" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon réseau">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+/* layout: header + recherche + onglets + contenu ; fiches en panneau plein écran ; réglages en feuille du bas */
+:root{--bg:#f4f3f7;--panel:#ffffff;--panel2:#ecebf2;--line:#dddbe6;--text:#1d1b26;--muted:#6c6879;--accent:#8b7cf6;--ink:#15131f;--warn:#b8740f;--bad:#c4473a;--avl:34%;--sans:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:'Fraunces',Georgia,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141318;--panel:#1d1b23;--panel2:#26232e;--line:#33303d;--text:#ebe9f2;--muted:#9a96a8;--warn:#e3a54a;--bad:#ef7d70;--avl:78%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141318;--panel:#1d1b23;--panel2:#26232e;--line:#33303d;--text:#ebe9f2;--muted:#9a96a8;--warn:#e3a54a;--bad:#ef7d70;--avl:78%;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;box-sizing:border-box;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100%;display:flex;flex-direction:column;max-width:1180px;margin:0 auto;box-sizing:border-box}
+.top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 6px}
+.brand{display:flex;align-items:baseline;gap:10px;flex:1;min-width:0}
+.logo{width:22px;height:22px;flex:none;align-self:center}
+h1{font:600 22px/1.1 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
+#count{color:var(--muted);font-size:13px;white-space:nowrap}
+#saved{color:var(--muted);font-size:12px;min-width:16px;text-align:right}
+.ib{width:38px;height:38px;border-radius:10px;display:inline-grid;place-items:center;flex:none}
+.ib:hover{background:var(--panel2)}
+.ib.on{color:var(--accent)}
+.search{display:flex;gap:8px;padding:6px 16px}
+.search input{background:var(--panel)}
+.fbtn{display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);white-space:nowrap}
+.fbtn b{background:var(--accent);color:var(--ink);border-radius:99px;font-size:12px;min-width:18px;padding:0 5px;line-height:18px}
+.tabs{display:flex;gap:2px;padding:6px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{padding:9px 10px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;font-weight:500}
+.tabs button.on{color:var(--text);border-color:var(--accent)}
+.tabs .badge{display:inline-block;background:var(--warn);color:#fff;border-radius:99px;font-size:11px;line-height:17px;min-width:17px;padding:0 5px;margin-left:5px;text-align:center}
+.bar{display:flex;gap:8px;padding:10px 16px 4px;align-items:center;flex-wrap:wrap}
+.bar label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.bar select{width:auto;padding:6px 8px;font-size:14px}
+.banner{margin:6px 16px 0;padding:8px 12px;border-radius:10px;background:var(--panel2);color:var(--muted);font-size:13px}
+#main{flex:1;min-height:0;overflow:auto;padding:8px 16px calc(env(safe-area-inset-bottom) + 96px)}
+#main.g{overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 84px);display:flex;flex-direction:column}
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="17" r="3"/><path d="M8.2 8.6l2.4 6M16.6 8l-3.3 6.6M8.6 7l7.2-.8"/></svg>
+      <h1>Mon réseau</h1><span id="count"></span>
+    </div>
+    <span id="saved" aria-live="polite"></span>
+    <button class="ib" id="btnMenu" aria-label="Menu : importer, exporter, réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </header>
+  <div class="search">
+    <input id="q" type="search" placeholder="Nom, métier, compétence, ville…" autocomplete="off" aria-label="Rechercher">
+    <button class="fbtn" id="btnFilter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtres<b id="fcount" hidden></b></button>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Vues"></nav>
+  <div class="bar" id="bar"></div>
+  <div id="banner"></div>
+  <main id="main"><div class="empty"><p>Chargement de ton réseau…</p></div></main>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:10px}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.card{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;position:relative}
+.card:hover{border-color:var(--accent)}
+.ch{display:flex;gap:10px;align-items:center;min-width:0}
+.av{--h:250;width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:600;font-size:14px;background:hsl(var(--h) 65% 55% / .2);color:hsl(var(--h) 55% var(--avl))}
+.av.n{background:var(--panel2);color:var(--muted)}
+.av.big{width:52px;height:52px;font-size:18px}
+.nm{font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.nm .st{color:var(--accent);font-size:13px;margin-left:3px}
+.pf{color:var(--muted);font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.ph{color:var(--warn);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--panel2);font-size:12px;line-height:18px;max-width:100%;overflow-wrap:anywhere}
+.chip.rel{--h:250;background:hsl(var(--h) 65% 55% / .16);color:hsl(var(--h) 55% var(--avl))}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--accent)}
+.flag{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.flag.r{background:var(--bad);right:22px}
+.grp h3{font:600 16px/1.2 var(--serif);margin:18px 0 10px;display:flex;gap:8px;align-items:baseline}
+.grp h3 span{font:400 13px var(--sans);color:var(--muted)}
+.grp:first-child h3{margin-top:6px}
+.empty{text-align:center;padding:48px 12px;color:var(--muted);max-width:420px;margin:0 auto}
+.empty h2{font:600 22px/1.2 var(--serif);color:var(--text);margin:0 0 8px;text-wrap:balance}
+.empty .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.btn.dan{color:var(--bad)}
+.example{font-size:12px;color:var(--muted);margin:2px 0 10px}
+</style>
+
+<style>
+.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+td.w{white-space:normal;min-width:160px}
+th{position:sticky;top:0;background:var(--panel2);font-weight:600;font-size:13px;z-index:1}
+th button{display:inline-flex;gap:4px;align-items:center;font-weight:600}
+th .ar{color:var(--accent)}
+tr[data-id]{cursor:pointer}
+tr[data-id]:hover td{background:var(--panel2)}
+td:first-child,th:first-child{position:sticky;left:0;background:inherit}
+td:first-child{background:var(--panel);font-weight:600}
+tr:hover td:first-child{background:var(--panel2)}
+.dotw{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:2px}
+</style>
+
+<style>
+.gwrap{position:relative;flex:1;min-height:340px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.gwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.gctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.gctl .ib{background:var(--panel2);border:1px solid var(--line)}
+.glegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);padding:8px 2px 0}
+.glegend span{display:inline-flex;align-items:center;gap:5px}
+.glegend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ghint{font-size:12px;color:var(--muted);padding:4px 2px 0}
+</style>
+
+<style>
+.todo-h{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;margin-bottom:12px}
+.todo-h .big{font:600 20px/1.2 var(--serif)}
+.prog{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+.todo-h small{color:var(--muted)}
+.todo-h .acts{display:flex;gap:8px;flex-wrap:wrap}
+.rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.row{display:flex;gap:10px;align-items:center;padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--panel2)}
+.row .tx{flex:1;min-width:0}
+.miss{font-size:12px;color:var(--warn)}
+.chev{color:var(--muted)}
+</style>
+
+<button class="btn pri" id="fab" aria-label="Ajouter une personne" style="position:fixed;right:max(16px,calc(50vw - 574px));bottom:calc(env(safe-area-inset-bottom) + 18px);width:56px;height:56px;border-radius:18px;display:grid;place-items:center;padding:0;z-index:5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
+@media (min-width:760px){.sheet{left:auto;width:520px;border-left:1px solid var(--line)}.scrim{position:fixed;inset:0;background:rgb(0 0 0 / .25);z-index:9}}
+.sh-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sh-t{flex:1;font:600 18px/1.2 var(--serif);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-body{padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.idn{display:flex;gap:12px;align-items:center}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.blk.key{border-color:var(--accent)}
+.blk h4{margin:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.f{display:grid;gap:4px;min-width:0}
+.f>span{font-size:12px;color:var(--muted);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+textarea{resize:vertical;min-height:70px;line-height:1.45}
+.tagbox{display:grid;gap:6px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--panel)}
+.tags .chip{background:hsl(var(--h,255) 70% 60% / .18);font-size:13px;padding:3px 4px 3px 9px}
+.tags .chip button{width:20px;height:20px;border-radius:50%;line-height:1;color:var(--muted)}
+.tags .tin{border:0;padding:4px;flex:1;min-width:90px;background:transparent}
+.tags .tin:focus{outline:0}
+.sugg{display:flex;flex-wrap:wrap;gap:4px}
+.sugg .chip{border:1px dashed var(--line);background:transparent;color:var(--muted)}
+.conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.conf button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);font-weight:600;background:var(--panel)}
+.conf button.f{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.conf span{font-size:13px;color:var(--muted)}
+.qbar{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links .chip{font-size:13px;padding:3px 4px 3px 9px}
+.links .chip button{padding:0 4px;color:var(--muted)}
+.links .chip .go{padding:0;color:var(--text)}
+.sh-foot{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);border-top:1px solid var(--line)}
+.sh-foot .btn{flex:1}
+.hint{font-size:12px;color:var(--muted)}
+</style>
+<div id="scrim" class="scrim" hidden></div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Fiche contact"></div>
+
+<style>
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:12;max-height:88%;overflow:auto;background:var(--bg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 16px);box-sizing:border-box;max-width:640px;margin:0 auto}
+.pscrim{position:fixed;inset:0;background:rgb(0 0 0 / .35);z-index:11}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:6px auto 8px}
+.panel h3{font:600 19px/1.2 var(--serif);margin:4px 0 12px}
+.panel h4{margin:16px 0 8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.pick button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.pick button small{color:inherit;opacity:.7;margin-left:4px}
+.menu{display:flex;flex-direction:column}
+.menu button{display:flex;gap:12px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:16px}
+.menu button:last-child{border-bottom:0}
+.menu small{display:block;color:var(--muted);font-size:13px}
+.prow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.prow input,.prow select{padding:7px 9px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw button.on{border-color:var(--text)}
+.ck{display:flex;align-items:center;gap:8px;padding:5px 0}
+.ck input{width:20px;height:20px;accent-color:var(--accent)}
+.steps{margin:0;padding-left:20px;display:grid;gap:8px}
+.pfoot{display:flex;gap:8px;margin-top:16px}
+.pfoot .btn{flex:1}
+</style>
+<div id="pscrim" class="pscrim" hidden></div>
+<div id="panel" class="panel" hidden role="dialog" aria-modal="true"></div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:20;background:rgb(0 0 0 / .4);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:80vh;overflow:auto;box-sizing:border-box;display:grid;gap:12px}
+.mbox p{margin:0}
+.mbox .acts{display:flex;gap:8px;justify-content:flex-end}
+.plist{display:flex;flex-direction:column;max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.plist button{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.plist button:hover{background:var(--panel2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);background:var(--text);color:var(--bg);padding:9px 14px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;text-align:center}
+</style>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<input type="file" id="file" accept=".vcf,.csv,.json,text/vcard,text/x-vcard,text/csv,application/json" hidden>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const cmp = (a, b) => String(a || '').localeCompare(String(b || ''), 'fr', {sensitivity: 'base'});
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const uid = () => pad(Math.floor(Math.random() * 32)) + 'x' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const shardOf = id => { const n = parseInt(String(id).slice(0, 2), 10); return n >= 0 && n < 32 ? n : 0; };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const IC = {
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  trash: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>',
+  plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  target: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg>',
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  imp: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  exp: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>',
+  gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>'
+};
+
+const HUES = [262, 172, 18, 42, 208, 328, 96, 290, 0, 140];
+const CONF = ['Non évalué', 'À vérifier', 'Prudence', 'Correct', 'Fiable', 'Confiance totale'];
+const ACCENTS = ['#8b7cf6', '#3fb5a3', '#e2705f', '#d9a23a', '#5b93f0', '#d66aa5', '#7dbb4a'];
+
+const DEF_META = {
+  relations: ['Famille', 'Ami', 'Business', 'Prestataire', 'Client', 'Connaissance'],
+  fields: [],
+  card: {profession: true, competences: true, confiance: true, relation: true, ville: false, dernier: false},
+  accent: '#8b7cf6', view: 'cartes', sort: 'nom', group: 'none', graphMode: 'liens'
+};
+
+let meta = clone(DEF_META);
+let contacts = [];
+let loaded = false;
+let q = '';
+let filters = {rel: [], skills: [], tags: [], min: 0, fav: false, relance: false, todo: false};
+let tsort = {k: 'nom', dir: 1};
+let curId = null, Q = null;
+let nbCache = null;
+
+function blank() {
+  return {id: uid(), prenom: '', nom: '', profession: '', entreprise: '', activites: '', competences: [], tags: [],
+    relation: '', confiance: 0, ville: '', tel: '', email: '', rencontre: '', aide: '', dernier: '', relance: '',
+    notes: '', liens: [], fav: false, reviewed: false, imported: false, custom: {}, created: Date.now()};
+}
+function normC(o) {
+  const c = Object.assign(blank(), clone(o || {}));
+  ['competences', 'tags', 'liens'].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
+  if (!c.custom || typeof c.custom !== 'object') c.custom = {};
+  c.confiance = Math.max(0, Math.min(5, Number(c.confiance) || 0));
+  return c;
+}
+const full = c => [c.prenom, c.nom].filter(Boolean).join(' ') || c.entreprise || 'Sans nom';
+const initials = c => ((c.prenom || '')[0] || '') + ((c.nom || '')[0] || '') || (full(c)[0] || '?');
+function missing(c) {
+  const m = [];
+  if (!c.profession) m.push('profession');
+  if (!c.competences.length) m.push('compétences');
+  if (!c.confiance) m.push('confiance');
+  if (!c.relation) m.push('relation');
+  return m;
+}
+const needs = c => !c.reviewed && missing(c).length > 0;
+const relHue = r => { const i = meta.relations.indexOf(r); return i < 0 ? null : HUES[i % HUES.length]; };
+const cur = () => contacts.find(c => c.id === curId);
+
+/* ---------- stockage ---------- */
+const store = {mode: 'init', col: null, metaDoc: null, queue: Promise.resolve()};
+let dirty = new Set(), flushT = null, writing = 0, metaT = null, metaDirty = false;
+const LS = 'mon-reseau-v1';
+
+function setSaved(t) { $('#saved').textContent = t; }
+function touch(id) {
+  nbCache = null;
+  dirty.add(shardOf(id));
+  setSaved('…');
+  clearTimeout(flushT);
+  flushT = setTimeout(flush, 600);
+}
+function touchAll() { contacts.forEach(c => dirty.add(shardOf(c.id))); for (let i = 0; i < 32; i++) dirty.add(i); nbCache = null; clearTimeout(flushT); flushT = setTimeout(flush, 300); }
+function flush() {
+  const sh = [...dirty]; dirty.clear();
+  writing++;
+  store.queue = store.queue.then(async () => {
+    if (store.mode === 'db') {
+      for (const n of sh) {
+        const items = {};
+        contacts.filter(c => shardOf(c.id) === n).forEach(c => { items[c.id] = clone(c); });
+        try { await store.col.doc('s' + pad(n)).set({items}); }
+        catch (e) { await retryOnce(() => store.col.doc('s' + pad(n)).set({items}), e); }
+      }
+    } else localSave();
+  }).finally(() => { writing--; if (!writing && !dirty.size) setSaved('✓'); });
+}
+async function retryOnce(fn, e) {
+  if (e && (e.code === 'unavailable' || e.code === 'resource_exhausted')) {
+    await new Promise(r => setTimeout(r, 900 + Math.random() * 900));
+    try { await fn(); return; } catch (e2) { e = e2; }
+  }
+  showErr(e);
+}
+function saveMeta() {
+  metaDirty = true;
+  clearTimeout(metaT);
+  metaT = setTimeout(() => {
+    store.queue = store.queue.then(async () => {
+      if (store.mode === 'db') { try { await store.metaDoc.set(clone(meta)); } catch (e) { await retryOnce(() => store.metaDoc.set(clone(meta)), e); } }
+      else localSave();
+    }).finally(() => { metaDirty = false; });
+  }, 500);
+}
+function localSave() { try { localStorage.setItem(LS, JSON.stringify({meta, contacts})); } catch (e) { toast("Impossible d'enregistrer sur cet appareil : exporte tes données."); } }
+function localLoad() {
+  try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d) { meta = Object.assign(clone(DEF_META), d.meta || {}); contacts = (d.contacts || []).map(normC); } } catch (e) {}
+}
+function showErr(e) {
+  const code = e && e.code;
+  if (code === 'quota_exceeded') toast('Espace de stockage plein : exporte puis supprime des fiches.');
+  else if (code === 'revoked' || code === 'not_granted') toast('Connexion au stockage perdue. Recharge la page.');
+  else toast("Une sauvegarde a échoué. Réessaie, ou exporte tes données.");
+}
+
+async function init() {
+  const db = null, id = null;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  if (db && id) {
+    store.mode = 'db';
+    store.col = db.doc('data/users/' + id + '/app').collection('shards');
+    store.metaDoc = db.doc('data/users/' + id + '/meta');
+    const t = setTimeout(() => { if (!loaded) { loaded = true; render(); toast('Le chargement prend du temps : vérifie ta connexion.'); } }, 10000);
+    store.metaDoc.onSnapshot(s => {
+      if (metaDirty) return;
+      meta = Object.assign(clone(DEF_META), s.exists ? clone(s.data()) : {});
+      if (loaded) render();
+    }, () => {});
+    store.col.onSnapshot(snap => {
+      if (dirty.size || writing) return;
+      const map = new Map();
+      snap.docs.forEach(d => { const it = (d.data() || {}).items || {}; Object.keys(it).forEach(k => map.set(k, normC(Object.assign({}, it[k], {id: k})))); });
+      const pendingNew = contacts.filter(c => c._new && !map.has(c.id));
+      contacts = [...map.values(), ...pendingNew];
+      nbCache = null;
+      if (!snap.metadata.fromCache || snap.size) { loaded = true; clearTimeout(t); }
+      render();
+      if (curId && !cur()) closeDetail();
+    }, e => { clearTimeout(t); loaded = true; showErr(e); render(); });
+  } else {
+    store.mode = 'local';
+    localLoad();
+    loaded = true;
+    render();
+  }
+}
+
+/* ---------- liens entre contacts ---------- */
+function neighbors() {
+  if (nbCache) return nbCache;
+  const byName = new Map(), ids = new Set();
+  contacts.forEach(c => { byName.set(norm(full(c)), c.id); ids.add(c.id); });
+  const m = new Map();
+  const add = (a, b) => {
+    if (a === b || !ids.has(b)) return;
+    if (!m.has(a)) m.set(a, new Set());
+    if (!m.has(b)) m.set(b, new Set());
+    m.get(a).add(b); m.get(b).add(a);
+  };
+  contacts.forEach(c => {
+    c.liens.forEach(l => add(c.id, l));
+    (c.notes.match(/\[\[([^\]]+)\]\]/g) || []).forEach(w => { const t = byName.get(norm(w.slice(2, -2))); if (t) add(c.id, t); });
+  });
+  return (nbCache = m);
+}
+
+/* ---------- filtres et tri ---------- */
+function hay(c) {
+  return norm([c.prenom, c.nom, c.profession, c.entreprise, c.activites, c.competences.join(' '), c.tags.join(' '), c.relation,
+    c.ville, c.notes, c.rencontre, c.aide, c.email, c.tel, Object.values(c.custom || {}).join(' ')].join(' '));
+}
+function list() {
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const t = today();
+  return contacts.filter(c => {
+    if (filters.fav && !c.fav) return false;
+    if (filters.relance && !(c.relance && c.relance <= t)) return false;
+    if (filters.todo && !needs(c)) return false;
+    if (filters.min && c.confiance < filters.min) return false;
+    if (filters.rel.length && !filters.rel.includes(c.relation || '—')) return false;
+    if (filters.skills.length && !filters.skills.every(s => c.competences.includes(s))) return false;
+    if (filters.tags.length && !filters.tags.every(s => c.tags.includes(s))) return false;
+    if (words.length) { const h = hay(c); if (!words.every(w => h.includes(w))) return false; }
+    return true;
+  });
+}
+const emptyLast = (a, b) => (!a) - (!b);
+const SORTS = {
+  nom: (a, b) => cmp(a.nom || a.prenom || a.entreprise, b.nom || b.prenom || b.entreprise) || cmp(a.prenom, b.prenom),
+  prenom: (a, b) => cmp(a.prenom || a.nom, b.prenom || b.nom) || cmp(a.nom, b.nom),
+  confiance: (a, b) => b.confiance - a.confiance || cmp(a.nom, b.nom),
+  profession: (a, b) => emptyLast(a.profession, b.profession) || cmp(a.profession, b.profession) || cmp(a.nom, b.nom),
+  dernier: (a, b) => (a.dernier || '0000').localeCompare(b.dernier || '0000') || cmp(a.nom, b.nom),
+  recent: (a, b) => b.created - a.created
+};
+const SORT_LABELS = {nom: 'Nom', prenom: 'Prénom', confiance: 'Confiance', profession: 'Profession', dernier: 'Contact le plus ancien', recent: 'Ajout récent'};
+const GROUPS = {none: 'Aucun', relation: 'Relation', profession: 'Profession', confiance: 'Confiance', ville: 'Ville', competence: 'Compétence principale', tag: 'Étiquette'};
+function groupKey(c) {
+  switch (meta.group) {
+    case 'relation': return c.relation || 'Sans relation';
+    case 'profession': return c.profession || 'Sans profession';
+    case 'confiance': return c.confiance ? c.confiance + '/5 · ' + CONF[c.confiance] : 'Sans évaluation';
+    case 'ville': return c.ville || 'Sans ville';
+    case 'competence': return c.competences[0] || 'Sans compétence';
+    case 'tag': return c.tags[0] || 'Sans étiquette';
+  }
+  return '';
+}
+function activeFilters() {
+  return filters.rel.length + filters.skills.length + filters.tags.length + (filters.min ? 1 : 0) + (filters.fav ? 1 : 0) + (filters.relance ? 1 : 0) + (filters.todo ? 1 : 0);
+}
+function counts(key) {
+  const m = new Map();
+  contacts.forEach(c => c[key].forEach(v => m.set(v, (m.get(v) || 0) + 1)));
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]));
+}
+
+/* ---------- rendu principal ---------- */
+function applyAccent() { document.documentElement.style.setProperty('--accent', meta.accent || DEF_META.accent); }
+function render() {
+  applyAccent();
+  $('#count').textContent = contacts.length ? contacts.length + (contacts.length > 1 ? ' personnes' : ' personne') : '';
+  const fc = activeFilters();
+  $('#fcount').hidden = !fc; $('#fcount').textContent = fc;
+  renderTabs(); renderBar();
+  const days = meta.lastExport ? Math.floor((Date.now() - meta.lastExport) / 86400000) : null;
+  $('#banner').innerHTML = loaded && contacts.length && (days === null || days >= 7)
+    ? `<div class="banner" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span>${days === null ? 'Aucune sauvegarde pour l’instant.' : 'Dernière sauvegarde il y a ' + days + ' jours.'} Tes fiches ne sont que sur cet appareil.</span><button class="btn pri" data-a="exjson" style="padding:6px 12px;white-space:nowrap">Sauvegarder</button></div>` : '';
+  const m = $('#main');
+  m.classList.toggle('g', meta.view === 'reseau' && contacts.length > 0);
+  if (meta.view !== 'reseau') graphStop();
+  if (!loaded) { m.innerHTML = '<div class="empty"><p>Chargement de ton réseau…</p></div>'; return; }
+  if (!contacts.length) { graphStop(); m.innerHTML = emptyHTML(); return; }
+  if (meta.view === 'tableau') viewTable();
+  else if (meta.view === 'reseau') viewGraph();
+  else if (meta.view === 'completer') viewTodo();
+  else viewCards();
+}
+function emptyHTML() {
+  return `<div class="empty"><h2>Ton réseau commence ici</h2>
+  <p>Importe tes contacts depuis un fichier vCard (.vcf) ou CSV : tous les noms arrivent d'un coup, et tu complètes les fiches ensuite.</p>
+  <div class="acts"><button class="btn pri" data-a="import">Importer mes contacts</button><button class="btn" data-a="new">Ajouter une personne</button></div></div>`;
+}
+function renderTabs() {
+  const n = contacts.filter(needs).length;
+  const tabs = [['cartes', 'Cartes'], ['tableau', 'Tableau'], ['reseau', 'Réseau'], ['completer', 'À compléter']];
+  $('#tabs').innerHTML = tabs.map(([k, l]) => `<button data-v="${k}" class="${meta.view === k ? 'on' : ''}" aria-pressed="${meta.view === k}">${l}${k === 'completer' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+}
+function sel(id, opts, val) {
+  return `<select id="${id}">${Object.entries(opts).map(([k, l]) => `<option value="${k}"${k === val ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+}
+function renderBar() {
+  const v = meta.view; let h = '';
+  if (v === 'cartes') h = `<label>Trier ${sel('sSort', SORT_LABELS, meta.sort)}</label><label>Grouper ${sel('sGroup', GROUPS, meta.group)}</label>`;
+  else if (v === 'completer') h = `<label>Trier ${sel('sSort', SORT_LABELS, meta.sort)}</label>`;
+  else if (v === 'reseau') h = `<label>Relier par ${sel('sGraph', {liens: 'Liens entre fiches', competences: 'Compétences communes', relation: 'Même relation'}, meta.graphMode)}</label>`;
+  else h = `<span class="hint">Touche un en-tête pour trier.</span>`;
+  $('#bar').innerHTML = h;
+}
+function dotsHTML(n) { let s = '<span class="dots" aria-label="Confiance ' + n + ' sur 5">'; for (let i = 1; i <= 5; i++) s += `<i class="${i <= n ? 'f' : ''}"></i>`; return s + '</span>'; }
+function avHTML(c, big) { const h = relHue(c.relation); return `<span class="av${big ? ' big' : ''}${h === null ? ' n' : ''}" style="--h:${h ?? 250}" aria-hidden="true">${esc(initials(c).toUpperCase())}</span>`; }
+function relChip(r) { if (!r) return ''; const h = relHue(r); return `<span class="chip rel" style="--h:${h ?? 250}">${esc(r)}</span>`; }
+
+function cardHTML(c) {
+  const k = meta.card, t = today();
+  const sk = c.competences.slice(0, 3).map(s => `<span class="chip">${esc(s)}</span>`).join('') + (c.competences.length > 3 ? `<span class="chip">+${c.competences.length - 3}</span>` : '');
+  const metaBits = [];
+  if (k.confiance) metaBits.push(dotsHTML(c.confiance));
+  if (k.relation) metaBits.push(relChip(c.relation));
+  if (k.ville && c.ville) metaBits.push(esc(c.ville));
+  if (k.dernier && c.dernier) metaBits.push('vu le ' + esc(fmtDate(c.dernier)));
+  return `<button class="card" data-id="${esc(c.id)}">
+    ${needs(c) ? '<span class="flag" title="À compléter"></span>' : ''}${c.relance && c.relance <= t ? '<span class="flag r" title="À relancer"></span>' : ''}
+    <span class="ch">${avHTML(c)}<span style="min-width:0"><span class="nm">${esc(full(c))}${c.fav ? '<span class="st">★</span>' : ''}</span>
+    ${k.profession ? `<span class="pf" style="display:block">${c.profession ? esc(c.profession) + (c.entreprise ? ' · ' + esc(c.entreprise) : '') : (c.entreprise ? esc(c.entreprise) : '<span class="ph">profession à ajouter</span>')}</span>` : ''}</span></span>
+    ${k.competences && sk ? `<span class="chips">${sk}</span>` : ''}
+    ${metaBits.length ? `<span class="meta">${metaBits.join('')}</span>` : ''}
+  </button>`;
+}
+function fmtDate(d) { const p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d; }
+function noResult() {
+  $('#main').innerHTML = `<div class="empty"><h2>Aucun résultat</h2><p>Aucune fiche ne correspond à ta recherche ou à tes filtres.</p><div class="acts"><button class="btn" data-a="reset">Effacer recherche et filtres</button></div></div>`;
+}
+function viewCards() {
+  const L = list().sort(SORTS[meta.sort] || SORTS.nom);
+  if (!L.length) return noResult();
+  let h;
+  if (meta.group === 'none') h = `<div class="grid">${L.map(cardHTML).join('')}</div>`;
+  else {
+    const g = new Map();
+    L.forEach(c => { const k = groupKey(c); if (!g.has(k)) g.set(k, []); g.get(k).push(c); });
+    const keys = [...g.keys()].sort((a, b) => (a.startsWith('Sans') - b.startsWith('Sans')) || (meta.group === 'confiance' ? cmp(b, a) : cmp(a, b)));
+    h = keys.map(k => `<section class="grp"><h3>${esc(k)} <span>${g.get(k).length}</span></h3><div class="grid">${g.get(k).map(cardHTML).join('')}</div></section>`).join('');
+  }
+  $('#main').innerHTML = h;
+}
+
+const COLS = [
+  {k: 'nom', l: 'Nom', v: c => full(c), s: c => (c.nom || c.prenom || c.entreprise)},
+  {k: 'profession', l: 'Profession', v: c => c.profession},
+  {k: 'competences', l: 'Compétences', v: c => c.competences.join(', '), w: 1},
+  {k: 'relation', l: 'Relation', v: c => c.relation},
+  {k: 'confiance', l: 'Confiance', v: c => c.confiance, h: c => dotsHTML(c.confiance)},
+  {k: 'entreprise', l: 'Entreprise', v: c => c.entreprise},
+  {k: 'ville', l: 'Ville', v: c => c.ville},
+  {k: 'dernier', l: 'Dernier contact', v: c => c.dernier, h: c => c.dernier ? esc(fmtDate(c.dernier)) : ''},
+  {k: 'tel', l: 'Téléphone', v: c => c.tel}
+];
+function viewTable() {
+  const cols = COLS.concat(meta.fields.map(f => ({k: 'cf:' + f.id, l: f.label, v: c => c.custom[f.id] ?? '', h: c => esc(f.type === 'date' && c.custom[f.id] ? fmtDate(c.custom[f.id]) : (c.custom[f.id] ?? ''))})));
+  const col = cols.find(x => x.k === tsort.k) || cols[0];
+  const L = list().sort((a, b) => {
+    const A = col.s ? col.s(a) : col.v(a), B = col.s ? col.s(b) : col.v(b);
+    const r = typeof A === 'number' && typeof B === 'number' ? A - B : (emptyLast(A, B) * tsort.dir || cmp(A, B));
+    return r * tsort.dir;
+  });
+  if (!L.length) return noResult();
+  const head = cols.map(c => `<th><button data-ts="${esc(c.k)}">${esc(c.l)}${c.k === tsort.k ? `<span class="ar">${tsort.dir > 0 ? '↑' : '↓'}</span>` : ''}</button></th>`).join('');
+  const rows = L.map(c => `<tr data-id="${esc(c.id)}">${cols.map((col, i) => {
+    let v = col.h ? col.h(c) : esc(col.v(c));
+    if (i === 0) v += c.fav ? ' <span style="color:var(--accent)">★</span>' : '', v += needs(c) ? '<span class="dotw" title="À compléter"></span>' : '';
+    return `<td${col.w ? ' class="w"' : ''}>${v}</td>`;
+  }).join('')}</tr>`).join('');
+  $('#main').innerHTML = `<div class="twrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function viewTodo() {
+  const all = contacts.filter(needs);
+  const L = list().filter(needs).sort(SORTS[meta.sort] || SORTS.nom);
+  const done = contacts.length - all.length;
+  const pct = contacts.length ? Math.round(done / contacts.length * 100) : 0;
+  let h = `<div class="todo-h"><div class="big">${all.length ? all.length + ' fiche' + (all.length > 1 ? 's' : '') + ' à compléter' : 'Toutes tes fiches sont à jour'}</div>
+    <div class="prog"><i style="width:${pct}%"></i></div><small>${done} sur ${contacts.length} complètes (${pct} %). Une fiche est complète avec profession, compétences, confiance et relation.</small>
+    ${L.length ? `<div class="acts"><button class="btn pri" data-a="queue">Tout traiter (${L.length})</button></div>` : ''}</div>`;
+  if (L.length) h += `<div class="rows">${L.map(c => `<button class="row" data-id="${esc(c.id)}">${avHTML(c)}<span class="tx"><span class="nm" style="display:block">${esc(full(c))}</span><span class="miss">Manque : ${missing(c).join(' · ')}</span></span><span class="chev">${IC.chev}</span></button>`).join('')}</div>`;
+  else if (all.length) h += '<div class="empty"><p>Aucune fiche à compléter ne correspond à ta recherche.</p></div>';
+  $('#main').innerHTML = h;
+}
+
+/* ---------- graphe ---------- */
+const G = {nodes: [], edges: [], map: new Map(), tx: 0, ty: 0, k: 1, alpha: 0, raf: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1, ro: null, pts: new Map(), drag: null, moved: 0, hover: null, fitted: false, col: {}};
+function viewGraph() {
+  const m = $('#main');
+  m.innerHTML = `<div class="gwrap"><canvas id="cv" aria-label="Graphe de ton réseau : touche une personne pour ouvrir sa fiche"></canvas>
+    <div class="gctl"><button class="ib" data-g="in" aria-label="Zoom avant">${IC.plus}</button><button class="ib" data-g="out" aria-label="Zoom arrière">${IC.minus}</button><button class="ib" data-g="fit" aria-label="Recentrer">${IC.target}</button></div></div>
+    <div class="glegend" id="glegend"></div>
+    <div class="ghint">Astuce : écris [[Prénom Nom]] dans les notes d'une fiche, ou ajoute un lien, pour relier deux personnes. Rond creux : fiche à compléter.</div>`;
+  graphMount();
+}
+function graphColors() {
+  const s = getComputedStyle(document.documentElement);
+  G.col = {text: s.getPropertyValue('--text').trim(), muted: s.getPropertyValue('--muted').trim(), line: s.getPropertyValue('--line').trim(), panel: s.getPropertyValue('--panel').trim(), accent: s.getPropertyValue('--accent').trim()};
+  G.dark = /^#[0-3]/.test(G.col.panel) || G.col.panel.startsWith('#1');
+}
+function nodeColor(c, a) { const h = relHue(c.relation); return h === null ? `hsla(250,8%,${G.dark ? 62 : 52}%,${a})` : `hsla(${h},65%,${G.dark ? 66 : 52}%,${a})`; }
+function graphMount() {
+  const cv = $('#cv'); if (!cv) return;
+  G.cv = cv; G.ctx = cv.getContext('2d');
+  graphColors();
+  const size = () => { const r = cv.parentElement.getBoundingClientRect(); G.dpr = window.devicePixelRatio || 1; G.w = r.width; G.h = r.height; cv.width = Math.round(r.width * G.dpr); cv.height = Math.round(r.height * G.dpr); draw(); };
+  if (G.ro) G.ro.disconnect();
+  G.ro = new ResizeObserver(size); G.ro.observe(cv.parentElement);
+  size();
+  graphBuild();
+  bindCanvas(cv);
+  legend();
+  kick(0.9);
+}
+function graphStop() { cancelAnimationFrame(G.raf); G.raf = 0; if (G.ro) { G.ro.disconnect(); G.ro = null; } G.cv = null; }
+function graphBuild() {
+  const L = list(); const old = G.map; let fresh = 0;
+  G.nodes = L.map(c => { const o = old.get(c.id); if (o) { o.c = c; return o; } fresh++; const a = Math.random() * 6.283, r = 40 + Math.random() * 160; return {c, x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0}; });
+  G.map = new Map(G.nodes.map(n => [n.c.id, n]));
+  if (fresh) { G.fitted = false; G.userMoved = false; }
+  const E = new Map();
+  const add = (a, b, w) => { if (a === b) return; const k = a < b ? a + '|' + b : b + '|' + a; const A = G.map.get(a), B = G.map.get(b); if (!A || !B) return; const e = E.get(k); if (e) e.w += w; else E.set(k, {a: A, b: B, w}); };
+  if (meta.graphMode === 'liens') { neighbors().forEach((set, a) => set.forEach(b => add(a, b, 1))); }
+  else {
+    const groups = new Map();
+    G.nodes.forEach(n => { const keys = meta.graphMode === 'relation' ? (n.c.relation ? [n.c.relation] : []) : n.c.competences; keys.forEach(k => { const kk = norm(k); if (!groups.has(kk)) groups.set(kk, []); groups.get(kk).push(n.c.id); }); });
+    groups.forEach(ids => { const lim = Math.min(ids.length, 30); for (let i = 0; i < lim; i++) for (let j = i + 1; j < lim; j++) add(ids[i], ids[j], meta.graphMode === 'relation' ? 0.3 : 1); });
+  }
+  G.edges = [...E.values()];
+}
+function legend() {
+  const el = $('#glegend'); if (!el) return;
+  const used = new Set(G.nodes.map(n => n.c.relation));
+  const items = meta.relations.filter(r => used.has(r)).map(r => `<span><i style="background:hsl(${relHue(r)},65%,55%)"></i>${esc(r)}</span>`);
+  if (used.has('')) items.push(`<span><i style="background:hsl(250,8%,58%)"></i>Sans relation</span>`);
+  el.innerHTML = items.join('') + `<span>${G.nodes.length} personnes · ${G.edges.length} lien${G.edges.length > 1 ? 's' : ''}</span>`;
+}
+function kick(a) { G.alpha = Math.max(G.alpha, a); if (!G.raf) G.raf = requestAnimationFrame(loop); }
+function loop() {
+  G.raf = 0; if (!G.cv) return;
+  for (let s = 0; s < 2; s++) tick();
+  if (!G.fitted && G.alpha < 0.35) { fit(); G.fitted = true; }
+  const going = G.alpha > 0.02 || G.drag;
+  if (!going && !G.userMoved) fit();
+  draw();
+  if (going) G.raf = requestAnimationFrame(loop);
+}
+function tick() {
+  const N = G.nodes, n = N.length, a = G.alpha; if (!n) return;
+  const big = n > 300, lim = big ? 30 : n, scale = big ? n / lim : 1;
+  for (let i = 0; i < n; i++) {
+    const A = N[i];
+    A.vx -= A.x * 0.004 * a; A.vy -= A.y * 0.004 * a;
+    for (let jj = 0; jj < lim; jj++) {
+      const j = big ? (Math.random() * n) | 0 : jj; if (j === i) continue;
+      const B = N[j]; const dx = A.x - B.x, dy = A.y - B.y; const d2 = dx * dx + dy * dy + 1;
+      if (d2 < 160000) { const f = 650 * scale * a / d2; A.vx += dx * f; A.vy += dy * f; }
+    }
+  }
+  G.edges.forEach(e => {
+    const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    const f = (d - 70) * 0.035 * a * Math.min(e.w, 3) / d;
+    e.a.vx += dx * f; e.a.vy += dy * f; e.b.vx -= dx * f; e.b.vy -= dy * f;
+  });
+  N.forEach(p => { if (p === G.drag) { p.vx = p.vy = 0; return; } p.vx *= 0.78; p.vy *= 0.78; p.x += p.vx; p.y += p.vy; });
+  G.alpha *= 0.985;
+}
+const rad = c => 6 + c.confiance * 1.8;
+function draw() {
+  const {ctx, w, h} = G; if (!ctx) return;
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.translate(w / 2 + G.tx, h / 2 + G.ty); ctx.scale(G.k, G.k);
+  const focus = G.hover, nb = focus ? (G.focusSet || new Set()) : null;
+  ctx.lineWidth = 1 / G.k;
+  G.edges.forEach(e => {
+    const on = focus && (e.a === focus || e.b === focus);
+    ctx.strokeStyle = on ? G.col.accent : G.col.line;
+    ctx.globalAlpha = focus && !on ? 0.25 : 1;
+    ctx.lineWidth = (on ? 2 : 1) / G.k;
+    ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
+  });
+  const showLabels = G.k > 0.75 || G.nodes.length < 60;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = `500 ${12 / Math.max(G.k, 0.6)}px Figtree, system-ui, sans-serif`;
+  G.nodes.forEach(nd => {
+    const c = nd.c, r = rad(c);
+    const dim = focus && nd !== focus && !nb.has(nd);
+    ctx.globalAlpha = dim ? 0.25 : 1;
+    ctx.beginPath(); ctx.arc(nd.x, nd.y, r, 0, 6.2832);
+    if (needs(c)) { ctx.fillStyle = G.col.panel; ctx.fill(); ctx.lineWidth = 2 / Math.max(G.k, .5); ctx.strokeStyle = nodeColor(c, 1); ctx.stroke(); }
+    else { ctx.fillStyle = nodeColor(c, 1); ctx.fill(); }
+    if (nd === focus) { ctx.lineWidth = 2.5 / G.k; ctx.strokeStyle = G.col.accent; ctx.beginPath(); ctx.arc(nd.x, nd.y, r + 4, 0, 6.2832); ctx.stroke(); }
+    if (showLabels || nd === focus || (nb && nb.has(nd))) {
+      ctx.fillStyle = nd === focus ? G.col.text : G.col.muted;
+      ctx.fillText(G.nodes.length > 40 && nd !== focus ? (c.prenom || full(c)) : full(c), nd.x, nd.y + r + 4);
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+function fit() {
+  if (!G.nodes.length || !G.w) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  G.nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
+  const bw = Math.max(x1 - x0, 60) + 80, bh = Math.max(y1 - y0, 60) + 80;
+  G.k = Math.min(G.w / bw, G.h / bh, 1.6);
+  G.tx = -((x0 + x1) / 2) * G.k; G.ty = -((y0 + y1) / 2) * G.k;
+}
+function world(px, py) { return {x: (px - G.w / 2 - G.tx) / G.k, y: (py - G.h / 2 - G.ty) / G.k}; }
+function hit(px, py) {
+  const p = world(px, py); let best = null, bd = Infinity;
+  G.nodes.forEach(n => { const d = Math.hypot(n.x - p.x, n.y - p.y); const r = rad(n.c) + 10 / G.k; if (d < r && d < bd) { bd = d; best = n; } });
+  return best;
+}
+function setFocus(n) {
+  G.hover = n;
+  G.focusSet = new Set();
+  if (n) G.edges.forEach(e => { if (e.a === n) G.focusSet.add(e.b); if (e.b === n) G.focusSet.add(e.a); });
+  draw();
+}
+function zoomAt(f, px, py) {
+  G.userMoved = true;
+  const before = world(px, py);
+  G.k = Math.max(0.15, Math.min(4, G.k * f));
+  G.tx = px - G.w / 2 - before.x * G.k; G.ty = py - G.h / 2 - before.y * G.k;
+  draw();
+}
+function bindCanvas(cv) {
+  const pos = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  let start = null, last = null, pinch = 0;
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    const p = pos(e); G.pts.set(e.pointerId, p);
+    if (G.pts.size === 2) { const [a, b] = [...G.pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); G.drag = null; return; }
+    start = last = p; G.moved = 0;
+    const n = hit(p.x, p.y);
+    if (n) { G.drag = n; setFocus(n); kick(0.25); }
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = pos(e);
+    if (!G.pts.has(e.pointerId)) { if (e.pointerType === 'mouse') { const n = hit(p.x, p.y); if (n !== G.hover) setFocus(n); cv.style.cursor = n ? 'pointer' : 'grab'; } return; }
+    G.pts.set(e.pointerId, p);
+    if (G.pts.size === 2) {
+      const [a, b] = [...G.pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch) zoomAt(d / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      pinch = d; return;
+    }
+    if (!last) return;
+    G.moved += Math.abs(p.x - last.x) + Math.abs(p.y - last.y);
+    if (G.drag) { const w = world(p.x, p.y); G.drag.x = w.x; G.drag.y = w.y; kick(0.2); }
+    else { G.tx += p.x - last.x; G.ty += p.y - last.y; G.userMoved = true; draw(); }
+    last = p;
+  });
+  const up = e => {
+    G.pts.delete(e.pointerId);
+    if (G.pts.size) return;
+    pinch = 0;
+    const n = G.drag; G.drag = null;
+    if (n && G.moved < 8) openDetail(n.c.id);
+    else if (!n && start && G.moved < 8) setFocus(null);
+    start = last = null;
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, {passive: false});
+}
+
+/* ---------- fiche détaillée ---------- */
+function allVals(key) { return counts(key).map(x => x[0]); }
+function tagsInner(key, arr) {
+  const sug = allVals(key).filter(v => !arr.includes(v)).slice(0, 8);
+  return `<div class="tags">${arr.map(t => `<span class="chip">${esc(t)}<button data-rm="${esc(t)}" data-tk="${key}" aria-label="Retirer ${esc(t)}">×</button></span>`).join('')}
+    <input class="tin" data-tk="${key}" placeholder="${arr.length ? 'Ajouter…' : 'Écris puis Entrée'}" list="dl-${key}" enterkeyhint="done" autocomplete="off" aria-label="Ajouter"></div>
+    ${sug.length ? `<div class="sugg">${sug.map(v => `<button class="chip" data-add="${esc(v)}" data-tk="${key}">+ ${esc(v)}</button>`).join('')}</div>` : ''}
+    <datalist id="dl-${key}">${allVals(key).map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+}
+function confInner(n) {
+  let s = ''; for (let i = 1; i <= 5; i++) s += `<button data-conf="${i}" class="${i <= n ? 'f' : ''}" aria-label="Confiance ${i} sur 5">${i}</button>`;
+  return s + `<span>${CONF[n]}</span>`;
+}
+function inp(k, v, attrs) { return `<input data-k="${k}" value="${esc(v)}" ${attrs || ''}>`; }
+function cfInput(f, v) {
+  v = v ?? '';
+  if (f.type === 'select') return `<select data-cf="${esc(f.id)}"><option value="">—</option>${(f.options || []).map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  if (f.type === 'number') return `<input type="number" inputmode="decimal" data-cf="${esc(f.id)}" value="${esc(v)}">`;
+  if (f.type === 'date') return `<input type="date" data-cf="${esc(f.id)}" value="${esc(v)}">`;
+  if (f.type === 'long') return `<textarea data-cf="${esc(f.id)}">${esc(v)}</textarea>`;
+  return `<input data-cf="${esc(f.id)}" value="${esc(v)}">`;
+}
+function linksInner(c) {
+  const m = neighbors().get(c.id) || new Set();
+  const out = [...m].map(id => contacts.find(x => x.id === id)).filter(Boolean).sort((a, b) => cmp(full(a), full(b)));
+  const direct = new Set(c.liens);
+  return `<div class="links">${out.map(o => `<span class="chip"><button class="go" data-go="${esc(o.id)}">${esc(full(o))}</button>${direct.has(o.id) ? `<button data-unlink="${esc(o.id)}" aria-label="Retirer le lien">×</button>` : ''}</span>`).join('') || '<span class="hint">Aucun lien pour l’instant.</span>'}</div>
+    <div><button class="btn" data-a="link">${IC.plus.replace('width="18" height="18"', 'width="14" height="14" style="vertical-align:-2px"')} Relier à quelqu’un</button></div>`;
+}
+function detailHTML(c) {
+  const relOpts = ['', ...meta.relations].concat(c.relation && !meta.relations.includes(c.relation) ? [c.relation] : [])
+    .map(r => `<option value="${esc(r)}"${r === c.relation ? ' selected' : ''}>${esc(r || '— choisir —')}</option>`).join('');
+  const qi = Q ? Q.ids.indexOf(c.id) : -1;
+  return `<div class="sh-head"><button class="ib" data-a="close" aria-label="Fermer">${IC.back}</button><div class="sh-t" id="dTitle">${esc(full(c))}</div>
+    <button class="ib${c.fav ? ' on' : ''}" data-a="fav" aria-label="Favori" aria-pressed="${c.fav}" style="font-size:20px">★</button><button class="ib" data-a="del" aria-label="Supprimer la fiche">${IC.trash}</button></div>
+  <div class="sh-body">
+    ${Q ? `<div class="qbar"><span>Fiche ${qi + 1} sur ${Q.ids.length}</span><span id="dMiss" class="miss">${needs(c) ? 'Manque : ' + missing(c).join(' · ') : 'Fiche complète'}</span></div>` : ''}
+    <section class="blk key"><h4>L’essentiel</h4>
+      <div class="idn">${avHTML(c, true)}<div class="two" style="flex:1"><label class="f"><span>Prénom</span>${inp('prenom', c.prenom, 'autocomplete="off"')}</label><label class="f"><span>Nom</span>${inp('nom', c.nom, 'autocomplete="off"')}</label></div></div>
+      <label class="f"><span>Profession</span>${inp('profession', c.profession, 'list="dl-prof" autocomplete="off" placeholder="Ex. expert-comptable"')}</label>
+      <datalist id="dl-prof">${[...new Set(contacts.map(x => x.profession).filter(Boolean))].sort(cmp).map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+      <div class="f"><span>Compétences</span><div class="tagbox" data-box="competences">${tagsInner('competences', c.competences)}</div></div>
+      <div class="f"><span>Niveau de confiance</span><div class="conf" id="dConf">${confInner(c.confiance)}</div></div>
+      <label class="f"><span>Relation</span><select data-k="relation">${relOpts}</select></label>
+    </section>
+    <section class="blk"><h4>Ce qu’il ou elle fait</h4>
+      <label class="f"><span>Entreprise</span>${inp('entreprise', c.entreprise)}</label>
+      <label class="f"><span>Activités</span><textarea data-k="activites" placeholder="Projets, business, centres d’intérêt">${esc(c.activites)}</textarea></label>
+      <label class="f"><span>Peut m’aider pour</span>${inp('aide', c.aide, 'placeholder="Ex. intro fournisseurs, conseils fiscalité"')}</label>
+      <div class="f"><span>Étiquettes</span><div class="tagbox" data-box="tags">${tagsInner('tags', c.tags)}</div></div>
+    </section>
+    <section class="blk"><h4>Contact et suivi</h4>
+      <div class="two"><label class="f"><span>Téléphone</span>${inp('tel', c.tel, 'type="tel" inputmode="tel"')}</label><label class="f"><span>Ville</span>${inp('ville', c.ville)}</label></div>
+      <label class="f"><span>E-mail</span>${inp('email', c.email, 'type="email" inputmode="email" autocapitalize="off"')}</label>
+      <label class="f"><span>Comment on s’est connus</span>${inp('rencontre', c.rencontre)}</label>
+      <div class="two"><label class="f"><span>Dernier contact</span>${inp('dernier', c.dernier, 'type="date"')}</label><label class="f"><span>Relancer le</span>${inp('relance', c.relance, 'type="date"')}</label></div>
+    </section>
+    ${meta.fields.length ? `<section class="blk"><h4>Mes champs</h4>${meta.fields.map(f => `<label class="f"><span>${esc(f.label)}</span>${cfInput(f, c.custom[f.id])}</label>`).join('')}</section>` : ''}
+    <section class="blk"><h4>Liens</h4><div id="dLinks">${linksInner(c)}</div></section>
+    <section class="blk"><h4>Notes</h4><textarea data-k="notes" rows="5" placeholder="Écris librement. [[Prénom Nom]] relie la fiche à une autre.">${esc(c.notes)}</textarea></section>
+  </div>
+  <div class="sh-foot">${needs(c) || Q ? `<button class="btn" data-a="done">${c.reviewed ? 'Traitée' : 'Marquer comme traitée'}</button>` : ''}${Q ? `<button class="btn pri" data-a="next">${qi < Q.ids.length - 1 ? 'Suivante →' : 'Terminer'}</button>` : `<button class="btn pri" data-a="close">Fermer</button>`}</div>`;
+}
+function openDetail(id, queue) {
+  curId = id;
+  if (queue) Q = {ids: queue}; else if (Q && !Q.ids.includes(id)) Q = null;
+  const c = cur(); if (!c) return;
+  const sh = $('#sheet');
+  sh.innerHTML = detailHTML(c);
+  sh.hidden = false; $('#scrim').hidden = false;
+  document.body.classList.add('lock');
+  sh.scrollTop = 0;
+}
+function closeDetail() {
+  const c = cur();
+  if (c && c._new && !c.prenom && !c.nom && !c.entreprise && !c.profession) { contacts = contacts.filter(x => x !== c); }
+  else if (c && c._new) { delete c._new; touch(c.id); }
+  curId = null; Q = null;
+  $('#sheet').hidden = true; $('#scrim').hidden = true; $('#sheet').innerHTML = '';
+  document.body.classList.remove('lock');
+  render();
+}
+function refreshMiss() {
+  const c = cur(); const el = $('#dMiss'); if (!c || !el) return;
+  el.textContent = needs(c) ? 'Manque : ' + missing(c).join(' · ') : 'Fiche complète';
+}
+function setVal(k, v) {
+  const c = cur(); if (!c) return;
+  if (c[k] === v) return;
+  c[k] = v;
+  if (!c._new) touch(c.id); else nbCache = null;
+  if (k === 'prenom' || k === 'nom') $('#dTitle').textContent = full(c);
+  if (k === 'prenom' || k === 'nom' || k === 'relation') { const av = sheet.querySelector('.idn .av'); if (av) av.outerHTML = avHTML(c, true); }
+  refreshMiss();
+}
+function addTag(key, val) {
+  const c = cur(); if (!c) return;
+  val = String(val || '').replace(/\s+/g, ' ').trim(); if (!val) return;
+  const exist = allVals(key).find(v => norm(v) === norm(val)); if (exist) val = exist;
+  if (!c[key].includes(val)) { c[key] = c[key].concat(val); if (!c._new) touch(c.id); }
+  redrawTags(key, true);
+}
+function redrawTags(key, focus) {
+  const c = cur(); const box = document.querySelector(`[data-box="${key}"]`); if (!box || !c) return;
+  box.innerHTML = tagsInner(key, c[key]);
+  if (focus) { const i = box.querySelector('.tin'); if (i) i.focus(); }
+  refreshMiss();
+}
+function nextInQueue() {
+  if (!Q) return closeDetail();
+  const i = Q.ids.indexOf(curId);
+  const c = cur(); if (c && c._new) { delete c._new; touch(c.id); }
+  const nextId = Q.ids.slice(i + 1).find(id => contacts.some(x => x.id === id));
+  if (!nextId) { toast('Série terminée.'); return closeDetail(); }
+  openDetail(nextId);
+}
+
+/* ---------- événements de la fiche ---------- */
+const sheet = $('#sheet');
+sheet.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.k) setVal(t.dataset.k, t.value);
+  else if (t.dataset.cf) { const c = cur(); if (c) { c.custom = Object.assign({}, c.custom, {[t.dataset.cf]: t.type === 'number' ? (t.value === '' ? '' : Number(t.value)) : t.value}); if (!c._new) touch(c.id); } }
+});
+sheet.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.k === 'notes') { nbCache = null; const c = cur(); if (c) $('#dLinks').innerHTML = linksInner(c); }
+});
+sheet.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.classList.contains('tin') && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); addTag(t.dataset.tk, t.value); }
+  else if (t.classList.contains('tin') && e.key === 'Backspace' && !t.value) { const c = cur(); const k = t.dataset.tk; if (c && c[k].length) { c[k] = c[k].slice(0, -1); if (!c._new) touch(c.id); redrawTags(k, true); } }
+});
+sheet.addEventListener('focusout', e => {
+  const t = e.target;
+  if (t.classList && t.classList.contains('tin') && t.value.trim()) { const k = t.dataset.tk, v = t.value; setTimeout(() => addTag(k, v), 0); }
+});
+sheet.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = cur(); if (!c) return;
+  if (b.dataset.conf) { const n = +b.dataset.conf; setVal('confiance', c.confiance === n ? 0 : n); $('#dConf').innerHTML = confInner(c.confiance); return; }
+  if (b.dataset.rm) { const k = b.dataset.tk; c[k] = c[k].filter(x => x !== b.dataset.rm); if (!c._new) touch(c.id); redrawTags(k); return; }
+  if (b.dataset.add) { addTag(b.dataset.tk, b.dataset.add); return; }
+  if (b.dataset.go) { const id = b.dataset.go; if (c._new) { delete c._new; touch(c.id); } openDetail(id); return; }
+  if (b.dataset.unlink) { c.liens = c.liens.filter(x => x !== b.dataset.unlink); const o = contacts.find(x => x.id === b.dataset.unlink); if (o) { o.liens = o.liens.filter(x => x !== c.id); touch(o.id); } touch(c.id); $('#dLinks').innerHTML = linksInner(c); return; }
+  const a = b.dataset.a;
+  if (a === 'close') closeDetail();
+  else if (a === 'next') nextInQueue();
+  else if (a === 'fav') { setVal('fav', !c.fav); b.classList.toggle('on', c.fav); b.setAttribute('aria-pressed', c.fav); }
+  else if (a === 'done') { setVal('reviewed', true); if (Q) nextInQueue(); else { toast('Fiche marquée comme traitée.'); closeDetail(); } }
+  else if (a === 'del') {
+    if (await ask(`Supprimer la fiche de ${full(c)} ? Cette action est définitive.`, 'Supprimer', true)) {
+      contacts = contacts.filter(x => x.id !== c.id);
+      contacts.forEach(o => { if (o.liens.includes(c.id)) { o.liens = o.liens.filter(x => x !== c.id); touch(o.id); } });
+      if (!c._new) touch(c.id);
+      if (Q) { Q.ids = Q.ids.filter(x => x !== c.id); }
+      curId = null; closeDetail(); toast('Fiche supprimée.');
+    }
+  }
+  else if (a === 'link') {
+    const id = await pickContact(c);
+    if (id) { if (c._new) { delete c._new; } if (!c.liens.includes(id)) c.liens = c.liens.concat(id); touch(c.id); $('#dLinks').innerHTML = linksInner(c); }
+  }
+});
+$('#scrim').addEventListener('click', closeDetail);
+
+/* ---------- petites fenêtres ---------- */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3200); }
+function ask(msg, okLabel, danger) {
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = `<div class="mbox" role="alertdialog" aria-modal="true"><p></p><div class="acts"><button class="btn" data-r="0">Annuler</button><button class="btn ${danger ? 'dan' : 'pri'}" data-r="1"></button></div></div>`;
+    m.querySelector('p').textContent = msg; m.querySelector('[data-r="1"]').textContent = okLabel;
+    m.hidden = false;
+    m.onclick = e => { const b = e.target.closest('[data-r]'); if (!b && e.target !== m) return; m.hidden = true; m.onclick = null; res(!!(b && b.dataset.r === '1')); };
+    m.querySelector('[data-r="1"]').focus();
+  });
+}
+function pickContact(c) {
+  return new Promise(res => {
+    const m = $('#modal');
+    const pool = contacts.filter(x => x.id !== c.id && !c.liens.includes(x.id)).sort((a, b) => cmp(full(a), full(b)));
+    m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true"><p style="font-weight:600">Relier ${esc(full(c))} à…</p><input id="pq" type="search" placeholder="Chercher une personne" autocomplete="off"><div class="plist" id="pl"></div><div class="acts"><button class="btn" data-r="x">Annuler</button></div></div>`;
+    const draw = () => { const w = norm($('#pq').value); $('#pl').innerHTML = pool.filter(x => !w || norm(full(x) + ' ' + x.profession).includes(w)).slice(0, 80).map(x => `<button data-pick="${esc(x.id)}">${avHTML(x)}<span>${esc(full(x))}<span class="pf" style="display:block">${esc(x.profession)}</span></span></button>`).join('') || '<p class="hint" style="padding:10px">Personne trouvée.</p>'; };
+    m.hidden = false; draw();
+    $('#pq').addEventListener('input', draw);
+    m.onclick = e => { const p = e.target.closest('[data-pick]'); const x = e.target.closest('[data-r]'); if (!p && !x && e.target !== m) return; m.hidden = true; m.onclick = null; res(p ? p.dataset.pick : null); };
+  });
+}
+function showCopy(name, data) {
+  const m = $('#modal');
+  m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true"><p style="font-weight:600">Copie ta sauvegarde</p><p class="hint">Le téléchargement n’est pas possible ici. Copie ce texte et colle-le dans un fichier nommé ${esc(name)} (Notes, Fichiers…). Tu pourras le réimporter.</p><textarea id="cp" rows="8" readonly></textarea><div class="acts"><button class="btn" data-r="x">Fermer</button><button class="btn pri" data-c="1">Copier</button></div></div>`;
+  $('#cp').value = data; m.hidden = false;
+  m.onclick = async e => {
+    if (e.target.closest('[data-c]')) { try { await navigator.clipboard.writeText(data); toast('Copié.'); } catch (er) { $('#cp').select(); toast('Sélectionne le texte et copie-le.'); } return; }
+    if (e.target.closest('[data-r]') || e.target === m) { m.hidden = true; m.onclick = null; }
+  };
+}
+
+/* ---------- import ---------- */
+function unesc(s) { return String(s || '').replace(/\\n/gi, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\').trim(); }
+function qpDecode(s) { try { return decodeURIComponent(s.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, '%$1')); } catch (e) { return s; } }
+function parseVcf(t) {
+  t = t.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '');
+  const out = [];
+  t.split(/BEGIN:VCARD/i).slice(1).forEach(b => {
+    b = b.split(/END:VCARD/i)[0];
+    const c = blank(); let fn = ''; const emails = [], tels = [];
+    b.split('\n').forEach(line => {
+      const i = line.indexOf(':'); if (i < 1) return;
+      const head = line.slice(0, i), parts = head.split(';');
+      const key = parts[0].toUpperCase().replace(/^ITEM\d+\./, '');
+      let val = line.slice(i + 1);
+      if (/ENCODING=QUOTED-PRINTABLE/i.test(head)) val = qpDecode(val);
+      if (key === 'N') { const p = val.split(';'); c.nom = unesc(p[0]); c.prenom = unesc(p[1]); }
+      else if (key === 'FN') fn = unesc(val);
+      else if (key === 'ORG') c.entreprise = unesc(val.split(';')[0]);
+      else if (key === 'TITLE' || key === 'ROLE') c.profession = c.profession || unesc(val);
+      else if (key === 'EMAIL') emails.push(unesc(val));
+      else if (key === 'TEL') tels.push(unesc(val));
+      else if (key === 'ADR') { const p = val.split(';'); c.ville = c.ville || unesc(p[3]); }
+      else if (key === 'NOTE') c.notes = unesc(val);
+    });
+    if (!c.prenom && !c.nom && fn && fn !== c.entreprise) { const p = fn.split(' '); if (p.length > 1) { c.prenom = p[0]; c.nom = p.slice(1).join(' '); } else c.prenom = fn; }
+    c.email = emails[0] || ''; c.tel = tels[0] || '';
+    if (c.prenom || c.nom || c.entreprise) out.push(c);
+  });
+  return out;
+}
+function parseCsvRows(t) {
+  t = t.replace(/^﻿/, '');
+  const first = t.split('\n')[0];
+  const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let r = [], f = '', inq = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (inq) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else inq = false; } else f += ch; }
+    else if (ch === '"') inq = true;
+    else if (ch === sep) { r.push(f); f = ''; }
+    else if (ch === '\n') { r.push(f); rows.push(r); r = []; f = ''; }
+    else if (ch !== '\r') f += ch;
+  }
+  if (f || r.length) { r.push(f); rows.push(r); }
+  return rows.filter(x => x.some(v => v.trim()));
+}
+function parseCsv(t) {
+  const rows = parseCsvRows(t); if (rows.length < 2) return [];
+  const h = rows[0].map(norm);
+  const find = (...ks) => { for (const k of ks) { const i = h.indexOf(k); if (i >= 0) return i; } for (const k of ks) { const i = h.findIndex(x => x.includes(k)); if (i >= 0) return i; } return -1; };
+  const ix = {
+    prenom: find('prenom', 'first name', 'given name'), nom: find('nom', 'last name', 'family name', 'surname'), name: find('name', 'nom complet', 'full name'),
+    email: find('e-mail 1 - value', 'email', 'e-mail', 'mail'), tel: find('phone 1 - value', 'telephone', 'tel', 'mobile', 'phone'),
+    entreprise: find('entreprise', 'organization name', 'organization 1 - name', 'company', 'societe', 'organisation'),
+    profession: find('profession', 'organization title', 'organization 1 - title', 'job title', 'fonction', 'title', 'poste'),
+    ville: find('ville', 'city', 'address 1 - city'), notes: find('notes', 'note'),
+    competences: find('competences', 'skills'), tags: find('etiquettes', 'tags', 'labels'), relation: find('relation'),
+    confiance: find('confiance', 'trust'), activites: find('activites'), aide: find("peut m'aider pour", 'aide'),
+    rencontre: find('comment on s\'est connus', 'rencontre'), dernier: find('dernier contact'), relance: find('relancer le')
+  };
+  const out = [];
+  rows.slice(1).forEach(r => {
+    const g = k => ix[k] >= 0 ? String(r[ix[k]] || '').trim() : '';
+    const c = blank();
+    ['prenom', 'nom', 'email', 'tel', 'entreprise', 'profession', 'ville', 'notes', 'relation', 'activites', 'aide', 'rencontre'].forEach(k => { c[k] = g(k); });
+    if (ix.nom >= 0 && ix.nom === ix.prenom) c.nom = '';
+    if (!c.prenom && !c.nom && g('name')) { const p = g('name').split(' '); c.prenom = p[0]; c.nom = p.slice(1).join(' '); }
+    c.competences = g('competences') ? g('competences').split(/[|;]/).map(s => s.trim()).filter(Boolean) : [];
+    c.tags = g('tags') ? g('tags').split(/[|;]/).map(s => s.trim()).filter(Boolean).filter(s => !/^\* ?myContacts$/i.test(s)) : [];
+    c.confiance = Math.max(0, Math.min(5, parseInt(g('confiance'), 10) || 0));
+    const dd = g('dernier'), rl = g('relance'); if (/^\d{4}-\d{2}-\d{2}$/.test(dd)) c.dernier = dd; if (/^\d{4}-\d{2}-\d{2}$/.test(rl)) c.relance = rl;
+    if (c.prenom || c.nom || c.entreprise) out.push(c);
+  });
+  return out;
+}
+const keyOf = c => norm((c.prenom + ' ' + c.nom).trim()) || norm(c.entreprise);
+function mergeList(list, isBackup) {
+  const have = new Map(contacts.map(c => [keyOf(c), c]));
+  const byId = new Map(contacts.map(c => [c.id, c]));
+  const emails = new Set(contacts.map(c => norm(c.email)).filter(Boolean));
+  let add = 0, skip = 0, upd = 0;
+  list.forEach(c => {
+    if (isBackup && byId.has(c.id)) { Object.assign(byId.get(c.id), c); touch(c.id); upd++; return; }
+    const k = keyOf(c), em = norm(c.email);
+    if (!k || have.has(k) || (em && emails.has(em))) { skip++; return; }
+    if (!isBackup) c.imported = true;
+    have.set(k, c); if (em) emails.add(em);
+    contacts.push(c); touch(c.id); add++;
+  });
+  return {add, skip, upd};
+}
+function importText(name, txt) {
+  let res, isBackup = false;
+  try {
+    if (/\.json$/i.test(name) || /^\s*\{/.test(txt)) {
+      const d = JSON.parse(txt);
+      if (!d || !Array.isArray(d.contacts)) throw new Error('format');
+      isBackup = true;
+      if (d.meta) {
+        const m = d.meta;
+        (m.relations || []).forEach(r => { if (!meta.relations.includes(r)) meta.relations.push(r); });
+        (m.fields || []).forEach(f => { if (f && f.id && !meta.fields.some(x => x.id === f.id)) meta.fields.push(f); });
+        saveMeta();
+      }
+      res = mergeList(d.contacts.map(normC), true);
+    } else if (/BEGIN:VCARD/i.test(txt)) res = mergeList(parseVcf(txt));
+    else res = mergeList(parseCsv(txt));
+  } catch (e) { toast('Fichier illisible. Utilise un .vcf, un .csv ou une sauvegarde .json de cette appli.'); return; }
+  const parts = [];
+  if (res.add) parts.push(res.add + ' ajouté' + (res.add > 1 ? 's' : ''));
+  if (res.upd) parts.push(res.upd + ' mis à jour');
+  if (res.skip) parts.push(res.skip + ' déjà présent' + (res.skip > 1 ? 's' : ''));
+  toast(parts.length ? 'Import : ' + parts.join(', ') + '.' : 'Aucun contact trouvé dans ce fichier.');
+  closePanel();
+  if (res.add && !isBackup) { meta.view = 'completer'; saveMeta(); }
+  render();
+}
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const txt = await f.text(); e.target.value = '';
+  importText(f.name, txt);
+});
+
+/* ---------- export ---------- */
+async function saveFile(name, data) {
+  const type = name.endsWith('.json') ? 'application/json' : 'text/csv';
+  let file = null;
+  try { file = new File([data], name, {type}); } catch (e) {}
+  const touchDevice = matchMedia('(pointer: coarse)').matches;
+  if (file && touchDevice && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: name}); toast('Choisis « Enregistrer dans Fichiers » pour garder la sauvegarde.'); return true; }
+    catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([data], {type}));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Fichier téléchargé.');
+    return true;
+  } catch (e) {}
+  showCopy(name, data);
+  return true;
+}
+const stamp = () => today();
+function exportJSON() {
+  const data = JSON.stringify({app: 'mon-reseau', version: 1, exported: new Date().toISOString(), meta, contacts: contacts.map(c => { const o = clone(c); delete o._new; return o; })}, null, 1);
+  saveFile('mon-reseau-' + stamp() + '.json', data).then(ok => { if (ok) { meta.lastExport = Date.now(); saveMeta(); render(); } });
+}
+function exportCSV() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['Prénom', 'Nom', 'Profession', 'Entreprise', 'Compétences', 'Étiquettes', 'Relation', 'Confiance', 'Activités', "Peut m'aider pour", 'Ville', 'Téléphone', 'E-mail', "Comment on s'est connus", 'Dernier contact', 'Relancer le', 'Notes'].concat(meta.fields.map(f => f.label));
+  const rows = contacts.slice().sort(SORTS.nom).map(c => [c.prenom, c.nom, c.profession, c.entreprise, c.competences.join(' | '), c.tags.join(' | '), c.relation, c.confiance || '', c.activites, c.aide, c.ville, c.tel, c.email, c.rencontre, c.dernier, c.relance, c.notes].concat(meta.fields.map(f => c.custom[f.id] ?? '')));
+  const csv = '﻿' + [head].concat(rows).map(r => r.map(q).join(',')).join('\r\n');
+  saveFile('mon-reseau-' + stamp() + '.csv', csv);
+}
+
+/* ---------- feuilles du bas : menu, filtres, réglages, aide import ---------- */
+let panelMode = null;
+function openPanel(mode) {
+  panelMode = mode;
+  const p = $('#panel');
+  p.innerHTML = '<div class="grab"></div>' + ({menu: menuHTML, filters: filtersHTML, settings: settingsHTML, import: importHTML})[mode]();
+  p.hidden = false; $('#pscrim').hidden = false;
+  p.setAttribute('aria-label', {menu: 'Menu', filters: 'Filtres', settings: 'Réglages', import: 'Importer des contacts'}[mode]);
+}
+function closePanel() { $('#panel').hidden = true; $('#pscrim').hidden = true; panelMode = null; }
+function redrawPanel() { if (panelMode) { const p = $('#panel'); const st = p.scrollTop; openPanel(panelMode); p.scrollTop = st; } }
+$('#pscrim').addEventListener('click', closePanel);
+
+function menuHTML() {
+  return `<h3>Mon réseau</h3><div class="menu">
+    <button data-a="import">${IC.imp}<span>Importer des contacts<small>vCard (.vcf), CSV ou sauvegarde .json</small></span></button>
+    <button data-a="exjson">${IC.exp}<span>Exporter une sauvegarde complète<small>Fichier .json, réimportable ici</small></span></button>
+    <button data-a="excsv">${IC.exp}<span>Exporter en tableur<small>Fichier .csv pour Numbers, Excel, Google Sheets</small></span></button>
+    <button data-a="settings">${IC.gear}<span>Réglages<small>Couleur, relations, champs, affichage</small></span></button>
+  </div>`;
+}
+function importHTML() {
+  return `<h3>Importer tes contacts</h3>
+  <p class="hint" style="font-size:14px">L’accès direct au carnet de l’iPhone n’est pas possible depuis une page web. Passe par un fichier :</p>
+  <ol class="steps">
+    <li><b>Sur Mac</b> : app Contacts → sélectionne tout (⌘A) → Fichier → Exporter → Exporter vCard.</li>
+    <li><b>Sur iPhone ou PC</b> : icloud.com/contacts dans le navigateur → sélectionne tout → menu ⋯ → Exporter vCard. Selon la version d’iOS, il faut parfois passer en « site pour ordinateur ».</li>
+    <li><b>Google Contacts</b> : Exporter → format CSV Google.</li>
+  </ol>
+  <p class="hint">Les doublons (même nom ou même e-mail) sont ignorés. Les nouvelles fiches arrivent dans « À compléter ».</p>
+  <div class="pfoot"><button class="btn" data-a="closep">Annuler</button><button class="btn pri" data-a="pick">Choisir un fichier</button></div>`;
+}
+function filtersHTML() {
+  const relCounts = new Map(); contacts.forEach(c => { const r = c.relation || '—'; relCounts.set(r, (relCounts.get(r) || 0) + 1); });
+  const rels = meta.relations.filter(r => relCounts.has(r)).concat(relCounts.has('—') ? ['—'] : []);
+  const pill = (grp, v, n, label) => `<button data-f="${grp}" data-v="${esc(v)}" class="${filters[grp].includes(v) ? 'on' : ''}">${esc(label || v)}<small>${n}</small></button>`;
+  const sk = counts('competences').slice(0, 40), tg = counts('tags').slice(0, 30);
+  const n = list().length;
+  return `<h3>Filtres</h3>
+    <div class="pick"><button data-t="fav" class="${filters.fav ? 'on' : ''}">★ Favoris</button><button data-t="relance" class="${filters.relance ? 'on' : ''}">À relancer</button><button data-t="todo" class="${filters.todo ? 'on' : ''}">À compléter</button></div>
+    <h4>Relation</h4><div class="pick">${rels.map(r => pill('rel', r, relCounts.get(r), r === '—' ? 'Sans relation' : r)).join('') || '<span class="hint">Aucune relation renseignée.</span>'}</div>
+    <h4>Confiance minimum</h4><div class="pick">${[0, 1, 2, 3, 4, 5].map(i => `<button data-min="${i}" class="${filters.min === i ? 'on' : ''}">${i ? i + '+' : 'Toutes'}</button>`).join('')}</div>
+    <h4>Compétences</h4><div class="pick">${sk.map(([v, c]) => pill('skills', v, c)).join('') || '<span class="hint">Aucune compétence renseignée.</span>'}</div>
+    ${tg.length ? `<h4>Étiquettes</h4><div class="pick">${tg.map(([v, c]) => pill('tags', v, c)).join('')}</div>` : ''}
+    <div class="pfoot"><button class="btn" data-a="freset">Réinitialiser</button><button class="btn pri" data-a="closep">Voir ${n} personne${n > 1 ? 's' : ''}</button></div>`;
+}
+function settingsHTML() {
+  const cardOpts = {profession: 'Profession', competences: 'Compétences', confiance: 'Confiance', relation: 'Relation', ville: 'Ville', dernier: 'Dernier contact'};
+  const types = {text: 'Texte court', long: 'Texte long', number: 'Nombre', date: 'Date', select: 'Liste de choix'};
+  return `<h3>Réglages</h3>
+    <h4>Couleur</h4><div class="sw">${ACCENTS.map(a => `<button data-acc="${a}" class="${meta.accent === a ? 'on' : ''}" style="background:${a}" aria-label="Couleur ${a}"></button>`).join('')}</div>
+    <h4>Sur les cartes</h4>${Object.entries(cardOpts).map(([k, l]) => `<label class="ck"><input type="checkbox" data-card="${k}"${meta.card[k] ? ' checked' : ''}>${l}</label>`).join('')}
+    <h4>Types de relation</h4>
+    ${meta.relations.map((r, i) => `<div class="prow"><span class="av" style="--h:${HUES[i % HUES.length]};width:14px;height:14px"></span><input data-reln="${i}" value="${esc(r)}" aria-label="Nom de la relation"><button class="ib" data-reldel="${i}" aria-label="Supprimer ${esc(r)}">${IC.trash}</button></div>`).join('')}
+    <div class="prow"><input id="newRel" placeholder="Nouvelle relation (ex. Fournisseur)"><button class="btn" data-a="reladd">Ajouter</button></div>
+    <h4>Mes champs personnalisés</h4>
+    ${meta.fields.map((f, i) => `<div class="prow"><input data-fl="${i}" value="${esc(f.label)}" aria-label="Nom du champ"><span class="hint" style="white-space:nowrap">${types[f.type] || 'Texte'}</span><button class="ib" data-fdel="${i}" aria-label="Supprimer le champ">${IC.trash}</button></div>`).join('') || '<p class="hint">Ajoute les infos qui comptent pour toi : instagram, date d’anniversaire, budget, secteur…</p>'}
+    <div class="prow"><input id="nfL" placeholder="Nom du champ"><select id="nfT" style="width:auto">${Object.entries(types).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+    <div class="prow"><input id="nfO" placeholder="Choix séparés par des virgules (liste de choix)"><button class="btn" data-a="fadd">Ajouter</button></div>
+    <h4>Données</h4>
+    <p class="hint">Tes fiches sont enregistrées uniquement sur cet appareil, dans ce navigateur. Exporte une sauvegarde au moins une fois par semaine et range-la dans Fichiers ou iCloud Drive.${meta.lastExport ? ' Dernière sauvegarde : ' + esc(fmtDate(new Date(meta.lastExport).toISOString().slice(0, 10))) + '.' : ''}</p>
+    <div class="pick"><button data-a="exjson">Exporter la sauvegarde</button><button data-a="excsv">Exporter en CSV</button><button data-a="import">Importer</button></div>
+    <div class="pfoot"><button class="btn dan" data-a="wipe">Tout supprimer</button><button class="btn pri" data-a="closep">Fermer</button></div>`;
+}
+
+$('#panel').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'closep') return closePanel();
+  if (a === 'import') return openPanel('import');
+  if (a === 'pick') return $('#file').click();
+  if (a === 'exjson') { closePanel(); return exportJSON(); }
+  if (a === 'excsv') { closePanel(); return exportCSV(); }
+  if (a === 'settings') return openPanel('settings');
+  if (b.dataset.t) { filters[b.dataset.t] = !filters[b.dataset.t]; render(); return redrawPanel(); }
+  if (b.dataset.f) { const g = b.dataset.f, v = b.dataset.v; filters[g] = filters[g].includes(v) ? filters[g].filter(x => x !== v) : filters[g].concat(v); render(); return redrawPanel(); }
+  if (b.dataset.min) { filters.min = +b.dataset.min; render(); return redrawPanel(); }
+  if (a === 'freset') { filters = {rel: [], skills: [], tags: [], min: 0, fav: false, relance: false, todo: false}; render(); return redrawPanel(); }
+  if (b.dataset.acc) { meta.accent = b.dataset.acc; saveMeta(); render(); return redrawPanel(); }
+  if (a === 'reladd') { const v = $('#newRel').value.trim(); if (v && !meta.relations.includes(v)) { meta.relations.push(v); saveMeta(); render(); redrawPanel(); } return; }
+  if (b.dataset.reldel) {
+    const i = +b.dataset.reldel, r = meta.relations[i], n = contacts.filter(c => c.relation === r).length;
+    if (n && !(await ask(`${n} fiche${n > 1 ? 's utilisent' : ' utilise'} « ${r} ». Leur relation sera vidée.`, 'Supprimer', true))) return;
+    meta.relations.splice(i, 1);
+    contacts.forEach(c => { if (c.relation === r) { c.relation = ''; touch(c.id); } });
+    saveMeta(); render(); return redrawPanel();
+  }
+  if (a === 'fadd') {
+    const label = $('#nfL').value.trim(), type = $('#nfT').value;
+    if (!label) { toast('Donne un nom au champ.'); return; }
+    const options = $('#nfO').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (type === 'select' && !options.length) { toast('Ajoute au moins un choix, séparés par des virgules.'); return; }
+    meta.fields.push({id: 'f' + Date.now().toString(36), label, type, options});
+    saveMeta(); render(); return redrawPanel();
+  }
+  if (b.dataset.fdel) {
+    const i = +b.dataset.fdel, f = meta.fields[i];
+    if (!(await ask(`Supprimer le champ « ${f.label} » ? Les valeurs saisies dans les fiches seront perdues.`, 'Supprimer', true))) return;
+    meta.fields.splice(i, 1);
+    contacts.forEach(c => { if (f.id in c.custom) { const o = Object.assign({}, c.custom); delete o[f.id]; c.custom = o; touch(c.id); } });
+    saveMeta(); render(); return redrawPanel();
+  }
+  if (a === 'wipe') {
+    if (!contacts.length) return;
+    if (!(await ask(`Supprimer les ${contacts.length} fiches ? Exporte une sauvegarde avant si tu veux pouvoir revenir en arrière.`, 'Tout supprimer', true))) return;
+    contacts = []; touchAll(); closePanel(); render(); toast('Toutes les fiches ont été supprimées.');
+  }
+});
+$('#panel').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.card) { meta.card = Object.assign({}, meta.card, {[t.dataset.card]: t.checked}); saveMeta(); render(); }
+  else if (t.dataset.reln !== undefined) {
+    const i = +t.dataset.reln, old = meta.relations[i], v = t.value.trim();
+    if (!v || v === old || meta.relations.includes(v)) { t.value = old; return; }
+    meta.relations[i] = v;
+    contacts.forEach(c => { if (c.relation === old) { c.relation = v; touch(c.id); } });
+    saveMeta(); render();
+  }
+  else if (t.dataset.fl !== undefined) { const v = t.value.trim(); if (v) { meta.fields[+t.dataset.fl].label = v; saveMeta(); render(); } }
+});
+
+/* ---------- événements globaux ---------- */
+$('#banner').addEventListener('click', e => { if (e.target.closest('[data-a="exjson"]')) exportJSON(); });
+$('#btnMenu').addEventListener('click', () => openPanel('menu'));
+$('#btnFilter').addEventListener('click', () => openPanel('filters'));
+$('#fab').addEventListener('click', newContact);
+let qT = null;
+$('#q').addEventListener('input', e => { q = e.target.value; clearTimeout(qT); qT = setTimeout(render, 120); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; meta.view = b.dataset.v; saveMeta(); render(); $('#main').scrollTop = 0; });
+$('#bar').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'sSort') meta.sort = t.value;
+  else if (t.id === 'sGroup') meta.group = t.value;
+  else if (t.id === 'sGraph') { meta.graphMode = t.value; G.fitted = false; }
+  saveMeta(); render();
+});
+$('#main').addEventListener('click', e => {
+  const g = e.target.closest('[data-g]');
+  if (g) { if (g.dataset.g === 'fit') { G.userMoved = false; fit(); draw(); } else zoomAt(g.dataset.g === 'in' ? 1.25 : 0.8, G.w / 2, G.h / 2); return; }
+  const ts = e.target.closest('[data-ts]');
+  if (ts) { const k = ts.dataset.ts; tsort = tsort.k === k ? {k, dir: -tsort.dir} : {k, dir: k === 'confiance' ? -1 : 1}; render(); return; }
+  const a = e.target.closest('[data-a]');
+  if (a) {
+    const v = a.dataset.a;
+    if (v === 'import') openPanel('import');
+    else if (v === 'exjson') exportJSON();
+    else if (v === 'new') newContact();
+    else if (v === 'reset') { q = ''; $('#q').value = ''; filters = {rel: [], skills: [], tags: [], min: 0, fav: false, relance: false, todo: false}; render(); }
+    else if (v === 'queue') { const ids = list().filter(needs).sort(SORTS[meta.sort] || SORTS.nom).map(c => c.id); if (ids.length) openDetail(ids[0], ids); }
+    return;
+  }
+  const c = e.target.closest('[data-id]');
+  if (c) openDetail(c.dataset.id, meta.view === 'completer' ? list().filter(needs).sort(SORTS[meta.sort] || SORTS.nom).map(x => x.id) : null);
+});
+function newContact() {
+  const c = blank(); c._new = true; contacts.push(c);
+  openDetail(c.id);
+  setTimeout(() => { const i = sheet.querySelector('[data-k="prenom"]'); if (i) i.focus(); }, 50);
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#modal').hidden) { $('#modal').hidden = true; return; }
+  if (panelMode) return closePanel();
+  if (curId) closeDetail();
+});
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+if (mq.addEventListener) mq.addEventListener('change', () => { if (G.cv) { graphColors(); draw(); } });
+
+init();
+})();
+</script>
+</body>
+</html>
